@@ -1,0 +1,231 @@
+Private Endpoint Implementation Standard Operating Procedure
+=============================================================
+
+Document Version: 2.0
+Effective Date: December 2024
+Owner: Infrastructure Team
+
+OVERVIEW
+
+This SOP describes the process for implementing and managing Private Endpoints in Azure.
+Private Endpoints enable secure, private connectivity to Azure services without exposing
+them to the public internet.
+
+SCOPE
+
+This procedure applies to all Azure services that support Private Endpoints, including:
+- Azure Storage Account
+- Azure SQL Database
+- Azure Database for PostgreSQL/MySQL
+- Azure Cosmos DB
+- Azure Key Vault
+- Azure Service Bus
+- Azure Event Hubs
+- Azure Cache for Redis
+
+PREREQUISITES
+
+Before implementing a Private Endpoint, ensure:
+1. Target resource exists and is accessible
+2. Virtual Network (VNet) is created and configured
+3. Subnet is available for the Private Endpoint NIC
+4. Appropriate permissions to create resources
+5. DNS configuration is planned
+
+IMPLEMENTATION STEPS
+
+STEP 1: PLANNING AND DESIGN
+
+1.1 Document Requirements
+- Identify the Azure resource to privatize
+- Determine connectivity requirements
+- Plan IP address allocation
+- Identify dependent applications
+
+1.2 Network Planning
+- Select the target VNet and subnet
+- Ensure subnet has sufficient IP addresses
+- Determine if private DNS zone is needed
+- Plan DNS resolution strategy
+
+1.3 Access Control Planning
+- Identify users/applications requiring access
+- Plan RBAC roles and permissions
+- Document security group requirements
+
+STEP 2: CREATE PRIVATE ENDPOINT
+
+2.1 Navigate to Target Resource
+- Go to Azure Portal
+- Navigate to the resource (e.g., Storage Account, SQL Database)
+- Look for "Networking" or "Private endpoint connections" in the menu
+
+2.2 Create Private Endpoint Connection
+- Click "Add private endpoint"
+- Provide endpoint name (e.g., "pe-database-prod-1")
+- Select subscription and resource group
+- Confirm target resource
+
+2.3 Configure Virtual Network Settings
+- Select the Virtual Network
+- Select the target Subnet
+- Select Network Interface Name (default: auto-generated)
+- Choose private IP allocation method (Dynamic/Static)
+
+2.4 Configure DNS
+- For private DNS integration:
+  - Select "Yes" to integrate with private DNS zone
+  - Confirm DNS zone (auto-created or existing)
+- For non-DNS integration:
+  - Manually configure DNS A records
+  - Update application connection strings
+
+2.5 Review and Create
+- Verify all settings
+- Click "Create"
+- Monitor deployment status (typically 1-5 minutes)
+
+STEP 3: CONFIGURE PRIVATE DNS ZONE
+
+3.1 Access Private DNS Zone
+- Navigate to the auto-created or existing Private DNS Zone
+- Verify A record for the resource was created
+- Example: "mydb.postgres.database.azure.com" → 10.0.1.5
+
+3.2 Configure VNet Link
+- Ensure VNet is linked to Private DNS Zone
+- Verify "Auto registration" setting
+- Link additional VNets if needed for connectivity
+
+3.3 Test DNS Resolution
+- From a VM in the connected VNet, run nslookup
+- Verify resolution to private IP (e.g., 10.0.0.1)
+- Ensure public IP is NOT returned
+
+STEP 4: CONFIGURE NETWORK SECURITY
+
+4.1 Update Network Security Groups (NSGs)
+- Create inbound rule allowing traffic to Private Endpoint IP
+- Protocol: TCP
+- Port: Service-specific (443 for HTTPS, etc.)
+- Source: Application subnets or specific IPs
+- Destination: Private Endpoint subnet
+
+4.2 Disable Public Endpoint (If Applicable)
+- Navigate to resource Networking settings
+- Select "Firewalls and virtual networks"
+- Change to "Selected networks"
+- Optionally add trusted Microsoft services
+
+4.3 Configure Resource Firewall
+- If resource supports firewall rules:
+  - Add source IPs/subnets
+  - Consider using VNet service endpoints as supplement
+
+STEP 5: TEST CONNECTIVITY
+
+5.1 Test from Connected Applications
+- Deploy test application in connected VNet
+- Connect to resource using private endpoint
+- Example: psql -h mydb.postgres.database.azure.com -U admin
+- Verify successful authentication
+
+5.2 Test DNS Resolution
+- Use nslookup or dig to resolve FQDN
+- Confirm private IP address is returned
+- Document resolution results
+
+5.3 Verify Public Access is Blocked
+- Attempt connection from external IP
+- Should fail (connection refused or timeout)
+- Document test results
+
+STEP 6: UPDATE APPLICATION CONFIGURATION
+
+6.1 Update Connection Strings
+- Replace public endpoint with private endpoint FQDN
+- If DNS zone configured: use standard FQDN
+- If manual DNS: use private endpoint FQDN
+
+6.2 Application Examples
+
+For Azure Storage:
+- Before: https://mystorageaccount.blob.core.windows.net
+- After: https://mystorageaccount.privatelink.blob.core.windows.net
+
+For Azure SQL Database:
+- Before: mydb.database.windows.net
+- After: mydb.privatelink.database.windows.net
+
+6.3 Deploy and Validate
+- Deploy updated applications
+- Verify connectivity works as expected
+- Monitor error logs for connection issues
+
+STEP 7: DOCUMENT AND AUDIT
+
+7.1 Documentation Requirements
+- Record private endpoint details:
+  * Endpoint name and ID
+  * Resource being privatized
+  * Connected VNets
+  * DNS configuration
+  * Access control rules
+
+7.2 Access Logging
+- Enable Azure Monitor diagnostics
+- Configure Log Analytics integration
+- Set up alerts for access failures
+- Document log retention period (minimum 90 days)
+
+7.3 Regular Audit
+- Quarterly review of private endpoints
+- Verify active connections
+- Remove unused endpoints
+- Update documentation as needed
+
+TROUBLESHOOTING
+
+Issue: Connection timeout from application
+Resolution:
+- Verify NSG rules allow traffic
+- Confirm DNS resolves to private IP
+- Check application firewall settings
+- Review private endpoint status (should be "Approved")
+
+Issue: DNS resolution returns public IP
+Resolution:
+- Verify Private DNS Zone is linked to VNet
+- Check DNS zone A records
+- Clear DNS cache on client
+- Restart application
+
+Issue: Private endpoint stuck in "Pending" state
+Resolution:
+- Check subscription quota
+- Verify subnet has IP addresses
+- Review IAM permissions
+- Contact Azure support if persists
+
+Issue: Public access still possible
+Resolution:
+- Verify resource firewall is configured
+- Disable public endpoint in resource settings
+- Review NSG rules
+- Check if managed identity is bypassing controls
+
+MAINTENANCE AND UPDATES
+
+- Monitor private endpoint status monthly
+- Update connection strings if DNS changes
+- Review and update access control rules quarterly
+- Test disaster recovery quarterly
+- Update this procedure as services evolve
+
+APPROVALS
+
+- Infrastructure Manager: [Name]
+- Security Manager: [Name]
+- Change Control: [Process Reference]
+
+For support or questions: infrastructure-team@company.com

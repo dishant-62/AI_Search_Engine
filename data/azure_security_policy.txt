@@ -1,0 +1,159 @@
+Azure Security Policy and Best Practices
+==========================================
+
+Document Version: 1.0
+Last Updated: December 2024
+Classification: Internal Use
+
+1. INTRODUCTION
+
+This document outlines Azure security best practices and policies for enterprise deployments.
+Organizations must adhere to these guidelines to maintain data confidentiality, integrity, and availability.
+
+The Azure platform provides multiple security layers and services. Proper configuration and usage
+of these services is essential for a robust security posture.
+
+2. IDENTITY AND ACCESS MANAGEMENT
+
+2.1 Role-Based Access Control (RBAC)
+- Implement principle of least privilege
+- Use Azure RBAC roles to control access to resources
+- Never use Owner role for routine operations
+- Regularly audit role assignments
+- Remove inactive users within 90 days
+
+2.2 Multi-Factor Authentication (MFA)
+- Require MFA for all administrative users
+- Implement MFA for sensitive applications
+- Use Microsoft Authenticator app or hardware tokens
+- Enforce MFA through Conditional Access policies
+
+2.3 Service Principals and Managed Identities
+- Use Managed Identities for application-to-Azure communication
+- Avoid storing credentials in code or configuration files
+- Rotate service principal credentials every 90 days
+- Use certificate-based authentication when possible
+
+3. NETWORK SECURITY
+
+3.1 Virtual Networks and Subnets
+- Isolate resources using Virtual Networks (VNet)
+- Implement network segmentation by function
+- Use subnets to organize resources logically
+- Document network architecture and IP address schemes
+
+3.2 Network Security Groups (NSG)
+- Apply NSGs to both subnet and NIC levels
+- Use NSG rules to restrict inbound and outbound traffic
+- Implement default-deny ingress rules
+- Enable NSG flow logs for audit and monitoring
+- Review NSG rules quarterly
+
+3.3 Private Endpoints
+- Use Private Endpoints to access Azure services privately
+- Private Endpoints eliminate exposure to the public internet
+- Configure private DNS zones for seamless resolution
+- Recommended for all production databases and storage accounts
+
+3.4 Application Gateway and Web Application Firewall
+- Use Application Gateway for layer 7 load balancing
+- Enable Web Application Firewall (WAF) for HTTP/HTTPS traffic
+- Configure WAF protection rules for OWASP Top 10
+- Enable WAF logging and monitoring
+
+4. DATA PROTECTION
+
+4.1 Encryption at Rest
+- Enable encryption for all storage accounts
+- Use customer-managed keys for sensitive data
+- Enable Transparent Data Encryption (TDE) for SQL databases
+- Encrypt virtual machine disks using Azure Disk Encryption
+
+4.2 Encryption in Transit
+- Use TLS 1.2 or higher for all network communication
+- Enforce HTTPS for all web applications
+- Configure SSL/TLS certificates with at least 2048-bit RSA keys
+- Implement certificate pinning for critical APIs
+
+4.3 Data Loss Prevention (DLP)
+- Classify data by sensitivity level
+- Implement DLP policies for sensitive information
+- Monitor and audit data access and exports
+- Use Microsoft Purview for data governance
+
+5. AZURE KEY VAULT
+
+5.1 Key Management
+- Use Azure Key Vault for secrets, keys, and certificates management
+- Never store secrets in code or configuration
+- Implement key rotation policies
+- Use separate key vaults for different environments
+
+5.2 Access Control
+- Use RBAC and Access Policies for Key Vault access
+- Enable Key Vault purge protection
+- Monitor and audit Key Vault access
+- Use Managed Identities to access Key Vault from applications
+
+6. MONITORING AND LOGGING
+
+6.1 Azure Monitor and Log Analytics
+- Enable diagnostic settings for all resources
+- Stream logs to Log Analytics workspace
+- Create alerts for critical security events
+- Maintain logs for at least 90 days
+
+6.2 Azure Sentinel
+- Use Azure Sentinel for SIEM and SOAR capabilities
+- Ingest security events from all resources
+- Create detection rules for suspicious activities
+- Use playbooks for automated incident response
+
+6.3 Audit Logging
+- Enable Azure AD audit logs
+- Monitor administrative changes
+- Track data access and modifications
+- Generate regular compliance reports
+
+7. COMPLIANCE AND GOVERNANCE
+
+7.1 Regulatory Compliance
+- Maintain compliance with applicable regulations (GDPR, HIPAA, SOC2)
+- Conduct regular compliance assessments
+- Document compliance controls and evidence
+- Use Azure Policy for automated compliance checking
+
+7.2 Disaster Recovery and Business Continuity
+- Implement redundancy across availability zones
+- Use Azure Backup for critical data
+- Test disaster recovery procedures quarterly
+- Document RTO and RPO requirements
+
+8. INCIDENT RESPONSE
+
+8.1 Incident Response Plan
+- Maintain a documented incident response plan
+- Define roles and responsibilities
+- Establish communication protocols
+- Conduct regular incident response drills
+
+8.2 Post-Incident Analysis
+- Document all incidents and responses
+- Conduct post-incident reviews
+- Update security policies based on findings
+- Share lessons learned across the organization
+
+9. SECURITY UPDATES AND PATCHING
+
+- Keep Azure services and extensions updated
+- Apply security patches within 30 days of release
+- Maintain VM patch compliance through Azure Update Management
+- Monitor CVE databases for applicable vulnerabilities
+
+10. CONCLUSION
+
+Security is a continuous process requiring ongoing attention and improvement. All personnel
+must comply with these policies and procedures. Violations must be reported to the security team
+immediately for investigation and remediation.
+
+For questions or clarifications, contact the Security Team.

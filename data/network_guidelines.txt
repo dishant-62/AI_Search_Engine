@@ -1,0 +1,226 @@
+Network Security Guidelines for Enterprise Cloud Infrastructure
+===============================================================
+
+Version: 3.1
+Updated: December 2024
+Audience: Infrastructure, DevOps, Security Teams
+
+1. EXECUTIVE SUMMARY
+
+Modern enterprise cloud infrastructure requires multi-layered network security controls.
+These guidelines define security requirements for all network configurations in our Azure
+cloud environment. Compliance is mandatory for all production systems.
+
+2. NETWORK ARCHITECTURE PRINCIPLES
+
+2.1 Defense in Depth
+- Implement multiple security layers
+- Never rely on a single security control
+- Assume perimeter may be breached
+- Secure critical assets with redundant protections
+
+2.2 Zero Trust Model
+- Verify every access request
+- Never trust implicitly based on network location
+- Authenticate and authorize all traffic
+- Maintain detailed audit trails
+
+2.3 Network Segmentation
+- Separate networks by function and sensitivity
+- Production networks isolated from development
+- Sensitive data networks restricted to authorized users
+- Implement demilitarized zones (DMZ) for public-facing services
+
+3. VIRTUAL NETWORK CONFIGURATION
+
+3.1 VNet Design Requirements
+- Use non-overlapping IP address spaces
+- Minimum /20 subnet for core infrastructure
+- Reserve IP space for future growth (plan for 3-year expansion)
+- Document network topology in network architecture diagrams
+
+3.2 Subnet Planning
+- Create dedicated subnets for distinct functions:
+  * Frontend/Application Gateway
+  * Application servers
+  * Database tier
+  * Integration services
+  * Azure service endpoints
+- Never mix security levels in the same subnet
+- Size subnets for appropriate scaling
+
+3.3 Network Connectivity
+- Use ExpressRoute for mission-critical on-premises connectivity
+- Site-to-Site VPN for less critical connections
+- Implement redundancy (dual connections where appropriate)
+- Monitor bandwidth utilization and plan for growth
+
+4. FIREWALL AND DDoS PROTECTION
+
+4.1 Azure Firewall
+- Deploy Azure Firewall for centralized traffic inspection
+- Use for outbound traffic filtering and monitoring
+- Implement Application and Network rules
+- Enable diagnostic logging
+- Maintain firewall rule documentation
+
+4.2 DDoS Protection Standard
+- Enable DDoS Protection Standard for production VNets
+- Monitor DDoS alerts
+- Conduct quarterly DDoS response drills
+- Document DDoS incident response procedures
+
+4.3 Web Application Firewall (WAF)
+- Deploy WAF on all public-facing applications
+- Enable OWASP Top 10 protection rules
+- Implement rate limiting
+- Monitor WAF logs and alerts
+
+5. NETWORK SECURITY GROUPS (NSGs)
+
+5.1 Design Principles
+- Create NSGs for specific application tiers
+- Use descriptive naming: "nsg-purpose-environment" (e.g., "nsg-web-prod")
+- Document business justification for each rule
+- Implement principle of least privilege
+
+5.2 Inbound Rules
+- Default policy: Deny all
+- Create explicit allow rules for required ports
+- Use service tags for Microsoft services
+- Avoid overly broad source IPs (e.g., 0.0.0.0/0)
+
+5.3 Outbound Rules
+- Restrict unnecessary outbound traffic
+- Allow only required destinations
+- Monitor for data exfiltration attempts
+- Document business justification for wide-open rules
+
+5.4 NSG Maintenance
+- Review NSG rules quarterly
+- Remove unused rules
+- Document rule owners and purposes
+- Track rule change history
+
+6. PRIVATE CONNECTIVITY
+
+6.1 Private Endpoints
+- Use Private Endpoints for all sensitive services:
+  * Azure SQL Database
+  * Azure Storage (sensitive data)
+  * Azure Key Vault
+  * Azure Database for PostgreSQL/MySQL
+  * Service Bus and Event Hubs
+
+6.2 Service Endpoints
+- Use Service Endpoints for less sensitive services
+- Configure resource-level firewall rules
+- Restrict to authorized subnets
+- Monitor access patterns
+
+6.3 VNet Peering
+- Use peering for intra-region VNet communication
+- Restrict peering to authorized networks
+- Document peering relationships
+- Implement NSG rules at peering boundaries
+
+7. DNS SECURITY
+
+7.1 Private DNS Zones
+- Use Private DNS Zones for internal naming
+- Configure automatic registration for resources
+- Restrict zone access via RBAC
+- Monitor DNS query patterns
+
+7.2 DNS Security Best Practices
+- Implement DNSSEC where supported
+- Monitor for DNS exfiltration attempts
+- Restrict DNS queries to authorized servers
+- Document DNS architecture
+
+8. LOAD BALANCING AND TRAFFIC MANAGEMENT
+
+8.1 Application Gateway
+- Deploy for layer 7 load balancing
+- Use for HTTP/HTTPS traffic inspection
+- Enable WAF integration
+- Implement backend health probing
+
+8.2 Azure Load Balancer
+- Use for layer 4 load balancing
+- Configure health probes appropriately
+- Monitor connection counts and performance
+- Document traffic distribution rules
+
+8.3 Traffic Manager
+- Use for geographic load balancing
+- Implement for disaster recovery routing
+- Monitor endpoint health
+- Document failover procedures
+
+9. LOGGING AND MONITORING
+
+9.1 Network Flow Logging
+- Enable NSG flow logs for all production NSGs
+- Configure retention for minimum 90 days
+- Analyze traffic patterns
+- Alert on suspicious traffic
+
+9.2 Diagnostic Logging
+- Enable diagnostic settings for:
+  * NSGs
+  * Azure Firewall
+  * Application Gateway
+  * Load Balancers
+- Stream logs to Log Analytics workspace
+
+9.3 Network Performance Monitoring
+- Monitor latency and packet loss
+- Track bandwidth utilization
+- Create alerts for performance degradation
+- Plan capacity based on trends
+
+10. INCIDENT RESPONSE
+
+10.1 Network Security Incident Classification
+- Level 1: Isolated failed connection attempts
+- Level 2: Multiple failed attempts or unusual traffic patterns
+- Level 3: Confirmed unauthorized access or data exposure
+- Level 4: Active exfiltration or service disruption
+
+10.2 Response Procedures
+- Isolate affected resources
+- Collect forensic evidence (logs, flow records)
+- Engage security team
+- Coordinate with incident response plan
+
+11. COMPLIANCE AND AUDITING
+
+11.1 Compliance Requirements
+- Maintain network security controls for:
+  * PCI-DSS (payment processing)
+  * HIPAA (healthcare data)
+  * GDPR (European data)
+  * SOC2 Type II (service organization controls)
+
+11.2 Regular Audits
+- Quarterly security assessments
+- Annual penetration testing
+- Vulnerability scanning for public endpoints
+- Compliance verification audits
+
+12. SECURITY INCIDENT CONTACTS
+
+Security Team: security@company.com
+Incident Hotline: +1-XXX-INCIDENT
+On-Call Engineer: [On-Call Rotation Link]
+Infrastructure Team: infrastructure@company.com
+
+APPROVAL CHAIN
+
+Network Architect: ___________________
+Security Manager: ___________________
+Operations Director: ___________________
+Date: ___________________
+
+Questions? Contact the Infrastructure Security Team.
