@@ -13,10 +13,9 @@ Architecture Decision:
 
 import os
 from pathlib import Path
-from typing import Optional
+from typing import Optional, List
 
-from pydantic import Field
-from pydantic_settings import BaseSettings, SettingsConfigDict
+from pydantic import BaseSettings, Field
 
 
 class EmbeddingConfig(BaseSettings):
@@ -42,6 +41,9 @@ class EmbeddingConfig(BaseSettings):
         default=None,
         description="HuggingFace models cache directory"
     )
+    
+    class Config:
+        env_prefix = "EMBEDDING_"
 
 
 class ChunkingConfig(BaseSettings):
@@ -63,13 +65,16 @@ class ChunkingConfig(BaseSettings):
         default=512,
         description="Hard limit for chunk size (all-MiniLM-L6-v2 max_seq_length is 384)"
     )
+    
+    class Config:
+        env_prefix = "CHUNKING_"
 
 
 class ChromaDBConfig(BaseSettings):
     """ChromaDB vector store configuration."""
     
     persist_directory: Path = Field(
-        default_factory=lambda: Path(__file__).parent.parent / "storage" / "chroma_db",
+        default=Path(__file__).parent.parent / "storage" / "chroma_db",
         description="Local directory for ChromaDB persistence"
     )
     collection_name: str = Field(
@@ -80,17 +85,20 @@ class ChromaDBConfig(BaseSettings):
         default=True,
         description="Enable persistent storage"
     )
+    
+    class Config:
+        env_prefix = "CHROMADB_"
 
 
 class DocumentConfig(BaseSettings):
     """Document loading configuration."""
     
     data_directory: Path = Field(
-        default_factory=lambda: Path(__file__).parent.parent / "data",
+        default=Path(__file__).parent.parent / "data",
         description="Root directory for input documents"
     )
-    supported_formats: list[str] = Field(
-        default_factory=lambda: [".pdf", ".docx", ".txt"],
+    supported_formats: List[str] = Field(
+        default=[".pdf", ".docx", ".txt"],
         description="Supported document formats"
     )
     max_file_size_mb: int = Field(
@@ -101,6 +109,9 @@ class DocumentConfig(BaseSettings):
         default=5,
         description="Number of documents to process in one batch"
     )
+    
+    class Config:
+        env_prefix = "DOCUMENTS_"
 
 
 class LoggingConfig(BaseSettings):
@@ -111,7 +122,7 @@ class LoggingConfig(BaseSettings):
         description="Logging level: DEBUG, INFO, WARNING, ERROR, CRITICAL"
     )
     log_file: Path = Field(
-        default_factory=lambda: Path(__file__).parent.parent / "logs" / "pipeline.log",
+        default=Path(__file__).parent.parent / "logs" / "pipeline.log",
         description="Path to log file"
     )
     log_format: str = Field(
@@ -122,17 +133,13 @@ class LoggingConfig(BaseSettings):
         default=True,
         description="Enable console logging"
     )
+    
+    class Config:
+        env_prefix = "LOGGING_"
 
 
 class PipelineConfig(BaseSettings):
     """Overall pipeline configuration."""
-    
-    model_config = SettingsConfigDict(
-        env_file=".env",
-        env_file_encoding="utf-8",
-        case_sensitive=False,
-        env_nested_delimiter="__"
-    )
     
     # Sub-configurations
     embedding: EmbeddingConfig = Field(
@@ -187,6 +194,12 @@ class PipelineConfig(BaseSettings):
         """Get log directory, creating it if needed."""
         self.logging.log_file.parent.mkdir(parents=True, exist_ok=True)
         return self.logging.log_file.parent
+    
+    class Config:
+        env_file = ".env"
+        env_file_encoding = "utf-8"
+        case_sensitive = False
+        env_nested_delimiter = "__"
 
 
 # Global configuration instance

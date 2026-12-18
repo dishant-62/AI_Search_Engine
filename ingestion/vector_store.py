@@ -60,10 +60,13 @@ class ChromaVectorStore:
             persist_dir=str(self.config.chroma_persist_dir)
         )
         
-        # Create persistent ChromaDB client
-        self.client = chromadb.PersistentClient(
-            path=str(self.config.chroma_persist_dir)
+        # Create persistent ChromaDB client (older API uses Client with Settings)
+        settings = Settings(
+            chroma_db_impl="duckdb+parquet",
+            persist_directory=str(self.config.chroma_persist_dir),
+            anonymized_telemetry=False
         )
+        self.client = chromadb.Client(settings)
         
         # Get or create collection
         self.collection = self.client.get_or_create_collection(

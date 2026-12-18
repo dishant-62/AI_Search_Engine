@@ -4,7 +4,7 @@ Document Loader Module
 Loads documents in multiple formats (PDF, DOCX, TXT) and extracts text + metadata.
 
 Architecture Decision:
-- Use PyPDF2 for PDFs (extract text and page info)
+- Use pypdf for PDFs (extract text and page info)
 - Use python-docx for DOCX (preserve structure)
 - Use plain text for TXT files
 - Return structured DocumentNode objects with metadata
@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import List, Optional
 
 from docx import Document as DocxDocument
-from PyPDF2 import PdfReader
+from pypdf import PdfReader
 
 from config.settings import get_config
 from utils.logger import get_logger
